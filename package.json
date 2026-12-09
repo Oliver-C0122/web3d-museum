@@ -1,0 +1,39 @@
+{
+  "name": "web3d-museum",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "sync:decoders": "node scripts/sync-decoders.mjs",
+    "build:assets": "python3 scripts/synthesize-museum-textures.py && node scripts/generate-museum-assets.mjs && python3 scripts/build-crown-mobile-lod.py && node scripts/bake-lightmaps.mjs",
+    "qa:assets": "node scripts/audit-assets.mjs",
+    "optimize:assets": "node scripts/optimize-assets.mjs"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.5.0",
+    "lucide-react": "1.8.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "three": "0.182.0",
+    "zustand": "5.0.10"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.2.2",
+    "@types/react": "19.2.15",
+    "@types/react-dom": "19.2.3",
+    "@types/three": "0.181.0",
+    "@vitejs/plugin-react": "5.1.2",
+    "postcss": "8.5.26",
+    "tailwindcss": "4.2.2",
+    "typescript": "5.9.3",
+    "vite": "7.3.0"
+  },
+  "overrides": {
+    "esbuild": "0.27.2",
+    "@webgpu/types": "0.1.67",
+    "jiti": "2.6.1"
+  }
+}
