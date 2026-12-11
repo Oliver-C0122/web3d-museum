@@ -70,5 +70,7 @@ npm run qa:assets
 
 ## 路线 3 配套：九龙九凤冠双 LOD 与微材质体系
 
-- **桌面端 / 高配机 (`qualityTier !== 'low'`)**：自动加载完整高精 `public/models/phoenix-crown.glb`（2.66 MB），并在 [`src/utils/crownMaterials.ts`](../src/utils/crownMaterials.ts) 中动态注入累丝金纹法线、点翠翠羽虹彩（`iridescence + sheen`）、珍珠珠光与红蓝宝石折射清漆层。
-- **微信移动端 / 低端机 (`qualityTier === 'low'`)**：自动无缝切换至 [`scripts/build-crown-mobile-lod.py`](../scripts/build-crown-mobile-lod.py) 生成的轻量移动端 LOD `public/models/phoenix-crown-mobile.glb`（**0.56 MB**，实例化三角面从 48.6 万降至 **12.1 万**，减幅 75%），可在前端右上角 `QA` 面板中点击 `高 (2x)` / `低 (1.5x)` 实时切换验证。
+- **桌面端 / 高配机 (`qualityTier !== 'low'`)**：自动加载完整精雕版 `public/models/phoenix-crown.glb`（**3.29 MB**，含六股累丝九龙、分叉点翠九凤、四瓣珍珠宝相结、双浮雕龙头套扣与六扇真镂空博鬓及 12 条风车五爪錾花金龙），并在 [`src/utils/crownMaterials.ts`](../src/utils/crownMaterials.ts) 中动态注入累丝金纹法线、深宝蓝博鬓点翠丝光、点翠翠羽虹彩（`iridescence + sheen`）、温润珍珠珠光与红蓝宝石折射清漆层；整馆桌面总包体 **`9.86 MB / 10.0 MB`（PASS）**。
+- **微信移动端 / 低端机 (`qualityTier === 'low'`)**：自动无缝切换至 [`scripts/build-crown-mobile-lod.py`](../scripts/build-crown-mobile-lod.py) 生成的轻量移动端 LOD `public/models/phoenix-crown-mobile.glb`（**0.91 MB**，实例化三角面从 `60.1 万` 降至 **`19.0 万`**，减幅 68%，整馆移动总包体 **`7.48 MB / 10.0 MB` PASS**），可在前端右上角 `QA` 面板中点击 `高 (2x)` / `低 (1.5x)` 实时切换验证。
+
+> 完整系统架构、展厅视觉/交互设计规范与路线 1/2/3 总览请参阅 [`docs/ARCHITECTURE_AND_ROADMAP.md`](../docs/ARCHITECTURE_AND_ROADMAP.md)。

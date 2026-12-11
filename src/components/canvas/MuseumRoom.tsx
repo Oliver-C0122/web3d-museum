@@ -334,19 +334,37 @@ export function MuseumRoom({ maxAnisotropy, enableVitrineGlass }: MuseumRoomProp
         baseRing.translate(px, py + 0.105, pz);
         brassTrimParts.push(baseRing);
 
-        // Authentic museum velvet & brass crown mount stand (冠架) cradling the Phoenix Crown
-        const standFoot = new THREE.CylinderGeometry(0.115, 0.125, 0.018, 36);
-        standFoot.translate(px, py + height + 0.009, pz);
-        pedestalStoneParts.push(standFoot);
+        // Refined museum architectural stone & brushed-bronze crown mount stand (冠架)
+        const standFootLower = new THREE.CylinderGeometry(0.118, 0.128, 0.012, 48);
+        standFootLower.translate(px, py + height + 0.006, pz);
+        pedestalStoneParts.push(standFootLower);
 
-        const standPost = new THREE.CylinderGeometry(0.011, 0.014, 0.17, 20);
-        standPost.translate(px, py + height + 0.095, pz);
+        const standFootUpper = new THREE.CylinderGeometry(0.096, 0.112, 0.012, 48);
+        standFootUpper.translate(px, py + height + 0.018, pz);
+        pedestalStoneParts.push(standFootUpper);
+
+        const standFootCollar = new THREE.TorusGeometry(0.114, 0.0028, 10, 48);
+        standFootCollar.rotateX(Math.PI / 2);
+        standFootCollar.translate(px, py + height + 0.012, pz);
+        brassTrimParts.push(standFootCollar);
+
+        const standBaseSleeve = new THREE.CylinderGeometry(0.016, 0.024, 0.024, 24);
+        standBaseSleeve.translate(px, py + height + 0.036, pz);
+        brassTrimParts.push(standBaseSleeve);
+
+        const standPost = new THREE.CylinderGeometry(0.0095, 0.013, 0.148, 24);
+        standPost.translate(px, py + height + 0.106, pz);
         brassTrimParts.push(standPost);
 
-        const standCradle = new THREE.TorusGeometry(0.078, 0.006, 10, 32);
+        const standCradle = new THREE.TorusGeometry(0.078, 0.0052, 12, 40);
         standCradle.rotateX(Math.PI / 2);
-        standCradle.translate(px, py + height + 0.175, pz);
+        standCradle.translate(px, py + height + 0.176, pz);
         brassTrimParts.push(standCradle);
+
+        const standCradleCushion = new THREE.TorusGeometry(0.078, 0.0036, 10, 40);
+        standCradleCushion.rotateX(Math.PI / 2);
+        standCradleCushion.translate(px, py + height + 0.181, pz);
+        pedestalStoneParts.push(standCradleCushion);
       } else {
         // Rectangular architectural plinth with recessed shadow-reveal kick base
         const kick = new THREE.BoxGeometry(width * 0.88, 0.09, depth * 0.88);
@@ -596,18 +614,18 @@ export function MuseumRoom({ maxAnisotropy, enableVitrineGlass }: MuseumRoomProp
         />
       </mesh>
 
-      {/* Merged dark honed-marble pedestals for all 6 artifacts (1 Draw Call!) */}
-      <mesh geometry={archGeoms.pedestalsGeom}>
+      {/* Merged dark honed-marble pedestals for all 6 artifacts (1 Draw Call! Receives static crown shadow!) */}
+      <mesh geometry={archGeoms.pedestalsGeom} receiveShadow>
         <meshStandardMaterial
-          color="#101218"
-          roughness={0.56}
+          color="#0e1015"
+          roughness={0.54}
           metalness={0.08}
-          envMapIntensity={0.4}
+          envMapIntensity={0.42}
         />
       </mesh>
 
       {/* Merged champagne-brass pedestal & skylight trim accents (1 Draw Call!) */}
-      <mesh geometry={archGeoms.brassGeom}>
+      <mesh geometry={archGeoms.brassGeom} receiveShadow>
         <meshStandardMaterial
           color="#b8985a"
           roughness={0.28}
@@ -643,12 +661,13 @@ export function MuseumRoom({ maxAnisotropy, enableVitrineGlass }: MuseumRoomProp
         >
           <cylinderGeometry args={[0.52, 0.52, 0.84, 48, 1, true]} />
           <meshPhysicalMaterial
-            color="#d8ecff"
+            color="#eef6ff"
             transparent
-            opacity={0.09}
-            roughness={0.05}
-            metalness={0.05}
-            envMapIntensity={1.4}
+            opacity={0.055}
+            roughness={0.03}
+            metalness={0.04}
+            reflectivity={0.92}
+            envMapIntensity={1.25}
             depthWrite={false}
             side={THREE.FrontSide}
           />

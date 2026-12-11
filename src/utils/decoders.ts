@@ -3,6 +3,7 @@ import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { bakeCrownContactAO } from './crownAO';
 import {
   disposeCrownMicroTextures,
   enhanceCrownMaterial,
@@ -64,6 +65,10 @@ function optimizeSceneDrawCalls(
   enableHighShaderFeatures: boolean
 ): THREE.Group {
   root.updateMatrixWorld(true);
+
+  if (isCrownAsset && enableHighShaderFeatures) {
+    bakeCrownContactAO(root);
+  }
 
   const buckets = new Map<
     string,
@@ -138,6 +143,18 @@ function optimizeSceneDrawCalls(
       ? bucket.material.map(resolveMaterial)
       : resolveMaterial(bucket.material);
 
+    const matName = Array.isArray(finalMaterial)
+      ? finalMaterial[0]?.name || ''
+      : finalMaterial.name || '';
+    // All crown geometry casts into the static 2048px hero shadow map (0ms/frame after bake);
+    // receiveShadow targets broad silk, feather & Bo-bin surfaces while pearls/gold/gems use 3D Contact AO (locked 60 FPS!)
+    const crownReceivesShadow =
+      isCrownAsset &&
+      enableHighShaderFeatures &&
+      (matName.includes('Silk') ||
+        matName.includes('Bobin') ||
+        matName.includes('Kingfisher'));
+
     if (bucket.matrices.length > 1) {
       const inst = new THREE.InstancedMesh(
         bucket.geometry,
@@ -152,12 +169,20 @@ function optimizeSceneDrawCalls(
       inst.computeBoundingBox();
       inst.computeBoundingSphere();
       inst.frustumCulled = true;
+      if (isCrownAsset && enableHighShaderFeatures) {
+        inst.castShadow = true;
+        inst.receiveShadow = crownReceivesShadow;
+      }
       optimized.add(inst);
     } else {
       const mesh = new THREE.Mesh(bucket.geometry, finalMaterial);
       mesh.name = bucket.name;
       mesh.applyMatrix4(bucket.matrices[0]);
       mesh.frustumCulled = true;
+      if (isCrownAsset && enableHighShaderFeatures) {
+        mesh.castShadow = true;
+        mesh.receiveShadow = crownReceivesShadow;
+      }
       optimized.add(mesh);
     }
   }

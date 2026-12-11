@@ -188,15 +188,25 @@ function generateMuseumStudioHDR() {
     return Buffer.from(out);
   }
 
-  // Museum gallery chiaroscuro studio softboxes: deeper dark gallery envelope + crisp golden/cool specular strips
+  // Museum gallery deep chiaroscuro envelope + crisp high-CRI fiber-optic jewelry pinpoint spots
+  // (Deeper dark reflection gaps + sharper HDR peaks create photographic catchlights on pearls, gems & 24K gold!)
   const panels = [
-    { az: 0.0, el: 1.32, sx: 1.35, sy: 0.28, col: [4.2, 3.75, 3.15] },
-    { az: 0.78, el: 0.52, sx: 0.5, sy: 0.32, col: [5.8, 4.9, 3.75] },
-    { az: -0.98, el: 0.44, sx: 0.44, sy: 0.36, col: [2.3, 2.75, 3.45] },
-    { az: -2.42, el: 0.5, sx: 0.38, sy: 0.26, col: [4.0, 3.25, 2.25] },
-    { az: 2.38, el: 0.42, sx: 0.32, sy: 0.32, col: [1.8, 2.15, 2.75] },
-    { az: 1.57, el: 0.12, sx: 0.55, sy: 0.09, col: [0.95, 0.8, 0.62] },
-    { az: -1.57, el: 0.12, sx: 0.55, sy: 0.09, col: [0.75, 0.84, 0.98] },
+    { az: 0.0, el: 1.32, sx: 1.15, sy: 0.22, col: [3.4, 3.05, 2.58] },
+    { az: 0.78, el: 0.52, sx: 0.4, sy: 0.25, col: [5.0, 4.25, 3.22] },
+    { az: -0.98, el: 0.44, sx: 0.35, sy: 0.28, col: [1.95, 2.4, 3.05] },
+    { az: -2.42, el: 0.5, sx: 0.32, sy: 0.22, col: [3.4, 2.75, 1.92] },
+    { az: 2.38, el: 0.42, sx: 0.28, sy: 0.25, col: [1.65, 2.0, 2.55] },
+    { az: 1.57, el: 0.12, sx: 0.46, sy: 0.075, col: [0.82, 0.68, 0.52] },
+    { az: -1.57, el: 0.12, sx: 0.46, sy: 0.075, col: [0.64, 0.74, 0.88] },
+    // Razor-crisp museum fiber-optic vitrine pinpoint jewelry spotlights (starry micro-catchlights!)
+    { az: 0.46, el: 0.88, sx: 0.052, sy: 0.052, col: [32.0, 28.4, 22.8] },
+    { az: -0.48, el: 0.8, sx: 0.048, sy: 0.048, col: [26.0, 24.5, 22.5] },
+    { az: 1.22, el: 0.62, sx: 0.05, sy: 0.05, col: [24.0, 21.0, 16.5] },
+    { az: -1.28, el: 0.65, sx: 0.048, sy: 0.048, col: [19.0, 21.5, 25.5] },
+    { az: 2.6, el: 0.72, sx: 0.052, sy: 0.052, col: [23.0, 20.4, 16.2] },
+    { az: -2.56, el: 0.76, sx: 0.05, sy: 0.05, col: [24.5, 21.5, 17.0] },
+    { az: 0.08, el: 1.18, sx: 0.058, sy: 0.058, col: [28.0, 25.4, 21.6] },
+    { az: 0.85, el: 0.26, sx: 0.044, sy: 0.044, col: [16.0, 14.2, 11.2] },
   ];
 
   const scanHeader = Buffer.from([2, 2, (w >> 8) & 0xff, w & 0xff]);
@@ -209,14 +219,14 @@ function generateMuseumStudioHDR() {
       let r, g, b;
       if (el >= 0) {
         const t = el / (Math.PI * 0.5);
-        r = 0.055 + 0.09 * t;
-        g = 0.058 + 0.088 * t;
-        b = 0.068 + 0.092 * t;
+        r = 0.038 + 0.068 * t;
+        g = 0.04 + 0.066 * t;
+        b = 0.048 + 0.072 * t;
       } else {
         const t = clamp(-el / (Math.PI * 0.5));
-        r = 0.055 * (1 - 0.55 * t);
-        g = 0.052 * (1 - 0.55 * t);
-        b = 0.05 * (1 - 0.52 * t);
+        r = 0.036 * (1 - 0.62 * t);
+        g = 0.034 * (1 - 0.62 * t);
+        b = 0.034 * (1 - 0.58 * t);
       }
       for (const p of panels) {
         let daz = az - p.az;

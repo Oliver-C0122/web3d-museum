@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import { ARTIFACTS, ENTRANCE_CAMERA } from '../../data/artifacts';
@@ -22,6 +22,7 @@ export function Scene() {
   const progressMapRef = useRef<Record<string, number>>({});
   const loadedIdsRef = useRef<Set<string>>(new Set());
   const cleanupGuardRef = useRef<(() => void) | null>(null);
+  const [heroShadowNonce, setHeroShadowNonce] = useState(0);
 
   const updateAggregateProgress = useCallback(
     (label?: string) => {
@@ -59,6 +60,9 @@ export function Scene() {
     (id: string) => {
       loadedIdsRef.current.add(id);
       progressMapRef.current[id] = 1;
+      if (id === 'phoenix-crown') {
+        setHeroShadowNonce((n) => n + 1);
+      }
       updateAggregateProgress();
     },
     [updateAggregateProgress]
@@ -74,6 +78,7 @@ export function Scene() {
   return (
     <div className="relative h-full w-full touch-none">
       <Canvas
+        shadows="soft"
         dpr={device.dpr}
         camera={{
           fov: device.isMobile ? 52 : 44,
@@ -87,18 +92,24 @@ export function Scene() {
           alpha: false,
           stencil: false,
           toneMapping: THREE.AgXToneMapping,
-          toneMappingExposure: 1.0,
+          toneMappingExposure: 1.03,
         }}
         onCreated={({ gl }) => {
           gl.outputColorSpace = THREE.SRGBColorSpace;
+          // Static one-shot 2048px hero shadow map: 0 shadow draw calls & 0.00ms cost after initial bake!
+          gl.shadowMap.autoUpdate = false;
+          gl.shadowMap.needsUpdate = true;
           cleanupGuardRef.current?.();
           cleanupGuardRef.current = bindContextGuard(gl.domElement);
         }}
       >
-        <color attach="background" args={['#0c0d11']} />
-        <fog attach="fog" args={['#0c0d11', 12, 24]} />
+        <color attach="background" args={['#090a0e']} />
+        <fog attach="fog" args={['#090a0e', 12, 24]} />
 
-        <Lights />
+        <Lights
+          enableHeroShadows={device.tier !== 'low'}
+          heroShadowNonce={heroShadowNonce}
+        />
 
         <MuseumRoom
           maxAnisotropy={device.maxAnisotropy}
@@ -118,6 +129,15 @@ export function Scene() {
         <HotspotsProjector />
         {showPerf && <PerfSampler />}
       </Canvas>
+      {/* Subtle museum optical lens vignette framing the chiaroscuro exhibition viewport */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 48%, rgba(0,0,0,0) 56%, rgba(4,5,9,0.28) 100%)',
+        }}
+      />
     </div>
   );
 }

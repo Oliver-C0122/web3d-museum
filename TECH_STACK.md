@@ -22,31 +22,40 @@
 
 ```text
 web3d-museum/
+├── docs/
+│   └── ARCHITECTURE_AND_ROADMAP.md # 完整架构、视觉交互设计规范与精细化建模路线（路线1/2/3）
+├── blender/
+│   ├── process_ai_artifact.py      # 路线1：Blender 4.x AI 高模一键减面 + 2K 烘焙 + 材质预设
+│   ├── bake_gallery_lightmap.py    # 路线3：108㎡ 展厅 Cycles 光追全局光照烘焙
+│   └── WORKFLOW_ROUTE1_AND_3.md    # Blender 命令行实操手册
 ├── public/
-│   ├── decoders/               # 本地托管 Draco / Basis(KTX2) / Meshopt 解码器（从 node_modules/three 同步）
-│   ├── hdr/                    # 本地 1K Radiance HDRI 展厅棚拍环境光贴图 (.hdr)
-│   ├── textures/               # 展厅静态光影烘焙贴图（Lightmap / AO）与展厅材质贴图
-│   └── models/                 # 归一化、低 Draw Call 压缩后的 .glb 文物资产
+│   ├── decoders/                   # 本地托管 Draco / Basis(KTX2) / Meshopt 解码器（从 node_modules/three 同步）
+│   ├── hdr/                        # 本地 1K 明暗对比棚拍环境光贴图 (.hdr)
+│   ├── textures/                   # 展厅静态光影烘焙贴图（Lightmap / AO）与玄武岩/艺术漆 PBR 贴图
+│   └── models/                     # 6 件归一化文物 .glb + 凤冠移动端 LOD (phoenix-crown-mobile.glb)
 ├── scripts/
-│   ├── sync-decoders.mjs       # 从 three/examples/jsm/libs 自动复制本地 WASM 解码器
-│   ├── generate-museum-assets.mjs # 归一化九龙九凤冠 GLB + 生成其余 5 件高精度 PBR 文物 GLB 与 1K HDRI
-│   ├── bake-lightmaps.mjs      # 生成展厅静态光影烘焙贴图（地面/墙面/顶棚柔和漫反射与底座 AO）
-│   ├── audit-assets.mjs        # QA 资产红线自动化验收脚本（三角面/体积/纹理尺寸/首屏总包检查）
-│   └── optimize-assets.mjs     # gltf-transform 生产级一键压包脚本（Meshopt + WebP / KTX2）
+│   ├── sync-decoders.mjs           # 从 three/examples/jsm/libs 自动复制本地 WASM 解码器
+│   ├── synthesize-museum-textures.py # numpy + Pillow 离线档案级博物馆 PBR 纹理合成引擎
+│   ├── generate-museum-assets.mjs  # 归一化九龙九凤冠 GLB + 生成其余 5 件高精度 PBR 文物 GLB 与 1K HDRI
+│   ├── build-crown-mobile-lod.py   # 凤冠空间顶点聚类移动端 LOD 生成脚本
+│   ├── bake-lightmaps.mjs          # 生成展厅静态光影烘焙贴图（地面/墙面/顶棚柔和漫反射与底座 AO）
+│   ├── audit-assets.mjs            # QA 资产红线自动化验收脚本（三角面/体积/纹理尺寸/首屏总包检查）
+│   └── optimize-assets.mjs         # gltf-transform 生产级一键压包脚本（Meshopt + WebP / KTX2）
 ├── src/
 │   ├── components/
-│   │   ├── canvas/             # 纯 3D 场景组件（Scene、Lights、MuseumRoom、ArtifactModel、Hotspots、CameraRig、PerfMonitor）
-│   │   └── ui/                 # 2D 覆盖层 UI（LoadingScreen、TopBar、ArtifactDrawer、TourControls、MiniMap、WebGLFallback）
-│   ├── hooks/                  # 自定义 Hooks（设备分级检测、WebGL Context Lost 恢复、资产加载与显存回收）
+│   │   ├── canvas/                 # 纯 3D 场景组件（Scene、Lights、MuseumRoom、ArtifactModel、Hotspots、CameraRig、PerfMonitor）
+│   │   └── ui/                     # 2D 覆盖层 UI（LoadingScreen、TopBar、ArtifactDrawer、TourControls、MiniMap、WebGLFallback）
+│   ├── hooks/                      # 自定义 Hooks（设备分级检测、WebGL Context Lost 恢复）
 │   ├── stores/
-│   │   └── useExhibitionStore.ts # Zustand 全局状态
+│   │   └── useExhibitionStore.ts   # Zustand 全局状态与零 GC 相机遥测
 │   ├── data/
-│   │   └── artifacts.ts        # 6 件馆藏文物元数据（名称、年代、模型路径、相机视角、热点坐标与图文讲解）
+│   │   └── artifacts.ts            # 6 件馆藏文物元数据（名称、年代、模型路径、相机视角、热点坐标与图文讲解）
 │   ├── utils/
-│   │   ├── decoders.ts         # 本地 Draco / KTX2 / Meshopt 解码器单例配置
-│   │   └── dispose.ts          # 递归释放 geometry / material / texture 显存工具
+│   │   ├── decoders.ts             # 本地 Draco / KTX2 / Meshopt 解码器单例 + 自动 InstancedMesh 合批
+│   │   ├── crownMaterials.ts       # 九龙九凤冠 Triplanar UV + 宫廷微法线与物理虹彩标定
+│   │   └── dispose.ts              # 递归释放 geometry / material / texture 显存工具
 │   └── App.tsx
-└── TECH_STACK.md               # 本文档
+└── TECH_STACK.md                   # 本文档（完整设计与建模路线详见 docs/ARCHITECTURE_AND_ROADMAP.md）
 ```
 
 ---
